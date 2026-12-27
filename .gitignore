@@ -1,0 +1,10 @@
+# Archivos locales y paquetes generados
+.DS_Store
+._*
+Thumbs.db
+/ZenWeb.zip
+/dist/
+.env
+.env.*
+*.pem
+*.crx
