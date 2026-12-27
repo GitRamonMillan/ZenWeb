@@ -1,5 +1,20 @@
-;(() => {
+;(async () => {
   if (globalThis.closeZenWeb) return globalThis.closeZenWeb()
+  async function sitePreference(value) {
+    const result=await chrome.runtime.sendMessage({type:'zenweb.tall',value})
+    if (typeof result?.enabled!=='boolean' || (value!==undefined && result.enabled!==value)) {
+      throw new Error(result?.error || 'No se pudo verificar la preferencia')
+    }
+    return result.enabled
+  }
+  let autoScroll=false
+  let preferenceError=''
+  try {
+    autoScroll=await sitePreference()
+  } catch (error) {
+    preferenceError=error.message
+  }
+  if (globalThis.closeZenWeb) return
   const root = ['.entry-content','.wp-block-post-content','[itemprop="articleBody"]','.post-content','article','main']
     .map(s => document.querySelector(s)).find(Boolean) || document.body
   const title = (root.closest('article')?.querySelector('h1') || document.querySelector('h1'))?.innerText.trim() || document.title
@@ -140,14 +155,16 @@
     header,footer{position:absolute;left:0;right:0;padding:18px 4%;display:flex;align-items:center;gap:12px;background:linear-gradient(#000a,transparent);transition:opacity .35s}
     footer{bottom:0;background:linear-gradient(transparent,#000c);gap:clamp(2px,1vw,16px)}
     b{color:#9bf3d5;letter-spacing:3px} span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-    header a{display:flex;align-items:center;gap:7px;max-width:36vw;min-width:0;color:white;text-decoration:none;cursor:pointer}
-    header a,header a:focus{border:0;outline:none;box-shadow:none;text-decoration:none}
-    header a:hover span{color:#9bf3d5;text-decoration:underline;text-underline-offset:3px}
-    header a:focus-visible span{color:#9bf3d5}
+    .source{display:flex;align-items:center;gap:7px;max-width:36vw;min-width:0;color:white}
     main:focus{outline:none}
     header img{position:static;width:20px;height:20px;flex:none;border-radius:4px}
     header>span::before{content:"/";margin-right:12px;color:#bbb}
     button,select{background:#191e24ce;color:white;border:0;border-radius:24px;min-width:36px;height:38px;font:16px system-ui;cursor:pointer}
+    .more{position:absolute;z-index:3;right:16px;top:57%;height:34px;min-width:34px;font-size:21px;background:#101319bf;border:1px solid #ffffff66}
+    .scroll-switch{display:flex;align-items:center;gap:7px;padding:0 10px;font-size:13px;white-space:nowrap}
+    .scroll-switch::after{content:"";width:26px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px center,white 5px,transparent 6px) #58616b}
+    .scroll-switch[aria-checked=true]::after{background:radial-gradient(circle at 18px center,#102421 5px,transparent 6px) #9bf3d5}
+    @media(max-width:540px){header{gap:6px;padding-inline:2%}header b{letter-spacing:0;font-size:12px}.scroll-switch{padding:0 5px;gap:4px}}
     button:hover{background:#356359}
     input{width:0;flex:1;accent-color:#9bf3d5;cursor:pointer}
     output{font-variant-numeric:tabular-nums}
@@ -183,11 +200,7 @@
   }
   const top = add(screen,'header')
   add(top,'b','ZENWEB')
-  const source=add(top,'a')
-  source.href=location.href
-  source.target='_blank'
-  source.rel='noopener noreferrer'
-  source.title='Abrir en otra pestaña · '+source.href
+  const source=add(top,'div','','source')
   const icon=add(source,'img')
   icon.alt=''
   const icons=[...document.querySelectorAll('link[rel~="icon" i][href],link[rel^="apple-touch-icon" i][href]')]
@@ -212,24 +225,81 @@
   }
   let index=0, elapsed=0, last=performance.now(), playing=playable, frame, timer, motion, preload
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let route=null, slideSeconds=0, pendingFraction=0
+  // Sweep overlapping strips. A diagonal pan would miss two corners.
+  function scanRoute(dx,dy,width,height) {
+    if (!dx && !dy) return null
+    const rows=Math.ceil(dy/(height*.85))
+    const cols=Math.ceil(dx/(width*.85))
+    const horizontal=!dy || (dx>0 && (rows+1)*dx+dy <= (cols+1)*dy+dx)
+    const steps=horizontal ? rows : cols
+    const points=[{x:dx/2,y:0,distance:0}]
+    function append(x,y) {
+      const prev=points[points.length-1]
+      points.push({x,y,distance:prev.distance+Math.hypot(x-prev.x,y-prev.y)})
+    }
+    if (dx) append(0,0)
+    for (let i=0;i<=steps;i++) {
+      const t=steps ? i/steps : 0
+      if (i) append(horizontal ? points.at(-1).x : dx*t,horizontal ? dy*t : points.at(-1).y)
+      append(horizontal ? (i%2?0:dx) : dx*t,horizontal ? dy*t : (i%2?0:dy))
+    }
+    if (dx) append(dx/2,points.at(-1).y)
+    return {points,length:points.at(-1).distance}
+  }
   function fitPhoto() {
     if (!photo?.naturalWidth) return
-    const {naturalWidth:w,naturalHeight:h}=photo
     const ratio=Math.max(1,window.devicePixelRatio || 1)
-    const width=Math.min(innerWidth,innerHeight*w/h,w/ratio)
+    const w=photo.naturalWidth/ratio,h=photo.naturalHeight/ratio
+    const width=autoScroll ? w : Math.min(innerWidth,innerHeight*w/h,w)
+    const dx=Math.max(0,w-innerWidth),dy=Math.max(0,h-innerHeight)
+    route=autoScroll ? scanRoute(dx,dy,innerWidth,innerHeight) : null
+    photo.classList.toggle('tall',!!route && dy>0)
+    photo.style.maxWidth=route ? 'none' : '100%'
+    photo.style.top=route && dy ? '0' : ''
+    photo.style.left=route && dx ? '0' : ''
+    photo.style.right=autoScroll ? 'auto' : ''
+    photo.style.transformOrigin=autoScroll ? ((dx?'left':'center')+' '+(dy?'top':'center')) : ''
     photo.style.width=width+'px'
     photo.style.height='auto'
     motion?.cancel()
     motion=null
-    // Keep native-size images still to avoid continuous resampling.
-    if (!reduced && width*ratio<w-1) {
+    slideSeconds=slides[index].seconds
+    if (route) {
+      const pixelsPerSecond=Math.max(100,Math.min(innerWidth,innerHeight)*.23)
+      slideSeconds=Math.max(slideSeconds,2+route.length/pixelsPerSecond)
+      const frames=route.points.map(p=>({
+        transform:'translate('+(-p.x)+'px,'+(-p.y)+'px)',
+        offset:(1+(slideSeconds-2)*p.distance/route.length)/slideSeconds
+      }))
+      motion=photo.animate([{...frames[0],offset:0},...frames,{...frames.at(-1),offset:1}],{duration:1000,fill:'both'})
+    } else if (!reduced && width<w-1) {
       motion=photo.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:1000,fill:'both'})
-      motion.pause()
-      motion.currentTime=elapsed/slides[index].seconds*1000
     }
+    motion?.pause()
+    elapsed=slideSeconds*pendingFraction
+    pendingFraction=0
+    update()
   }
   window.addEventListener('resize',fitPhoto)
+  const isolation=new AbortController()
+  function blockPageClick(event) {
+    // Intercept before document capture listeners. The closed shadow tree
+    // exposes only its host here, so resolve pointer and keyboard targets inside it.
+    event.stopImmediatePropagation()
+    if (event.target!==host || event.type!=='click') {
+      event.preventDefault()
+      return
+    }
+    const target=event.detail===0 ? shadow.activeElement :
+      shadow.elementFromPoint(event.clientX,event.clientY)
+    if (target===seek || target===speed || target?.closest('select')===speed) return
+    event.preventDefault()
+    const control=target?.closest('button')
+    if (control && !control.disabled) control.onclick?.(event)
+  }
   function close() {
+    isolation.abort()
     window.removeEventListener('resize',fitPhoto)
     creditRequest?.abort()
     cancelAnimationFrame(frame)
@@ -239,6 +309,35 @@
     delete globalThis.closeZenWeb
   }
   globalThis.closeZenWeb = close
+  const scrollSwitch=button(top,'Autoscroll','',async()=>{
+    const next=!autoScroll
+    scrollSwitch.disabled=true
+    try {
+      await sitePreference(next)
+      preferenceError=''
+    } catch (error) {
+      preferenceError=error.message
+    } finally {
+      scrollSwitch.disabled=false
+    }
+    autoScroll=next
+    renderSwitch()
+    resetView()
+    fitPhoto()
+    if (!autoScroll) more.hidden=true
+  })
+  scrollSwitch.className='scroll-switch'
+  scrollSwitch.setAttribute('role','switch')
+  function renderSwitch() {
+    scrollSwitch.setAttribute('aria-checked',String(autoScroll))
+    scrollSwitch.title='Autoscroll · Imagen al 100 % y desplazamiento automático de la imagen en '+location.hostname+' · '+(autoScroll?'Activado':'Desactivado')
+    scrollSwitch.textContent='Autoscroll'
+    if (preferenceError) {
+      scrollSwitch.textContent+=' ⚠'
+      scrollSwitch.title+=' · Solo para esta sesión. Recarga ZenWeb y la pestaña. '+preferenceError
+    }
+  }
+  renderSwitch()
   button(top,'Cerrar (Esc)','×',close)
   screen.onfullscreenchange=()=>{if (!shadow.fullscreenElement) wake()}
   dialog.oncancel = e => {e.preventDefault(); close()}
@@ -262,6 +361,17 @@
       else await screen.requestFullscreen()
     } catch { /* El navegador puede bloquear pantalla completa. */ }
   })
+  const more=button(screen,'Ver más abajo (↓)','↓',()=>scrollPhoto(1))
+  more.className='more'
+  more.hidden=true
+  function scrollPhoto(direction) {
+    if (!photo?.classList.contains('tall')) return
+    inspect()
+    const rect=photo.getBoundingClientRect()
+    y+=direction>0 ? -Math.min(innerHeight*.75,Math.max(0,rect.bottom-innerHeight)) :
+      Math.min(innerHeight*.75,Math.max(0,-rect.top))
+    applyView()
+  }
   let hovering=false
   function setHover(value) {
     if (hovering===value) return
@@ -303,9 +413,10 @@
     const rect=photo.getBoundingClientRect()
     const next=Math.max(1,Math.min(6,zoom*factor))
     if (next===1) return resetView()
-    const originX=photo.classList.contains('photo') ? rect.right : rect.left+rect.width/2
+    const rightAligned=!autoScroll && photo.classList.contains('photo')
+    const originX=photo.style.left ? rect.left : rightAligned ? rect.right : rect.left+rect.width/2
     x+=((cx ?? rect.left+rect.width/2)-originX)*(1-next/zoom)
-    y+=((cy ?? rect.top+rect.height/2)-rect.top-rect.height/2)*(1-next/zoom)
+    y+=((cy ?? rect.top+rect.height/2)-rect.top-(photo.classList.contains("tall") ? 0 : rect.height/2))*(1-next/zoom)
     zoom=next
     applyView()
   }
@@ -336,11 +447,9 @@
     applyView()
   }
   stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>{drag=null}
-  stage.onclick=()=>{if (!moved) toggle()}
-  captions.onclick=toggle
   function toggle() {
     if (!playable) return
-    if (!playing && elapsed>=slides[index].seconds) go(0)
+    if (!playing && elapsed>=slideSeconds) go(0)
     playing=!playing
     if (playing) {
       resetView()
@@ -352,7 +461,7 @@
   }
   function update() {
     stage.classList.toggle("paused",!playing || hovering)
-    const fraction=elapsed/slides[index].seconds
+    const fraction=elapsed/slideSeconds
     if (motion) motion.currentTime=fraction*1000
     seek.value=index+fraction
     play.textContent=playing && !hovering?'Ⅱ':fraction>=1?'↻':'▶'
@@ -369,7 +478,10 @@
     const previous=index
     index=Math.max(0,Math.min(target,slides.length-1))
     const slide=slides[index]
-    elapsed=slide.seconds*fraction
+    route=null
+    slideSeconds=slide.seconds
+    pendingFraction=slide.sources ? fraction : 0
+    elapsed=slideSeconds*fraction
     last=performance.now()
     count.textContent=(index+1)+' / '+slides.length
     const scene=document.createElement('section')
@@ -449,12 +561,13 @@
     const pos=Number(seek.value)
     const i=Math.min(Math.floor(pos),slides.length-1)
     if (index!==i) go(i,pos-i)
-    else {elapsed=(pos-i)*slides[i].seconds; update()}
+    else {elapsed=(pos-i)*slideSeconds; if (photo && !photo.complete) pendingFraction=pos-i; update()}
   }
   dialog.onkeydown=e=>{
     e.stopPropagation()
-    if (e.target===speed || e.key==='Escape') return
-    if (e.key==='+' || e.key==='=') magnify(1.25)
+    if (e.target===speed || e.key==='Escape' || (e.target===scrollSwitch && e.code==='Space')) return
+    if (photo?.classList.contains('tall') && ['ArrowDown','ArrowUp'].includes(e.key)) scrollPhoto(e.key==='ArrowDown'?1:-1)
+    else if (e.key==='+' || e.key==='=') magnify(1.25)
     else if (e.key==='-') magnify(.8)
     else if (e.key==='0') resetView()
     else if (e.key==='ArrowRight') go(index+1)
@@ -466,19 +579,27 @@
   }
   function tick(now) {
     const photo=stage.lastElementChild.querySelector('img:not(.blur)')
-    if (playing && !hovering && !document.hidden && (!photo || photo.complete || now-loadStart>8000)) {
+    if (playing && !hovering && !document.hidden && (!photo || photo.complete || (!autoScroll && now-loadStart>8000))) {
       elapsed+=Math.min(.25,Math.max(0,now-last)/1000)*Number(speed.value)
-      if (elapsed>=slides[index].seconds) {
+      if (elapsed>=slideSeconds) {
         if (index+1<slides.length) go(index+1)
-        else {elapsed=slides[index].seconds; playing=false; wake()}
+        else {elapsed=slideSeconds; playing=false; wake()}
       }
       update()
     }
+    more.hidden=!route || !photo?.classList.contains('tall') || photo.getBoundingClientRect().bottom<=innerHeight+1
     positionCredit()
     last=now
     frame=requestAnimationFrame(tick)
   }
   dialog.showModal()
+  for (const type of ['click','dblclick','auxclick']) {
+    window.addEventListener(type,blockPageClick,{capture:true,signal:isolation.signal})
+  }
+  // Stop delegated handlers on the site without cancelling native controls.
+  for (const type of ['click','dblclick','auxclick','mousedown','mouseup','pointerdown','pointerup','touchstart','touchend']) {
+    shadow.addEventListener(type,event=>event.stopPropagation())
+  }
   stage.focus({preventScroll:true})
   go(0)
   wake()

@@ -23,17 +23,21 @@ ZenWeb se sostiene gracias a donaciones voluntarias. Tu aporte ayuda a mantener 
 
 | Acción | Control |
 | --- | --- |
-| Pausar o reanudar | Clic en la diapositiva o barra espaciadora |
+| Pausar o reanudar | Botón de reproducción o barra espaciadora |
 | Pausar temporalmente | Mueve el puntero sobre la foto y retíralo para continuar |
 | Ir a la diapositiva anterior o siguiente | Flechas izquierda y derecha |
 | Cambiar la posición o la velocidad | Barra inferior |
+| Recorrer una foto alta al 100 % | Flecha en pantalla o teclas ↓ y ↑ |
 | Ampliar hasta 6× en pausa | Rueda del mouse o teclas `+` y `-` |
 | Mover la foto en pausa | Arrastra la imagen |
 | Recuperar el encuadre y el texto | Tecla `0` |
-| Abrir el artículo en otra pestaña | Clic en el favicon o el dominio |
 | Salir de pantalla completa o cerrar | Tecla `Esc` |
 
 ### Fotos y lectura
+
+Por defecto, las fotos se ajustan a la pantalla. Activa **Autoscroll** para verlas al 100 %. Si la foto supera el ancho o la altura de la pantalla, ZenWeb recorre toda la imagen antes de avanzar. Puedes saltar a la siguiente diapositiva en cualquier momento con la flecha derecha. ZenWeb recuerda la opción por dominio y subdominio.
+
+Durante la presentación, el dominio, las fotos y el texto no responden a clics. Cierra ZenWeb para volver a usar los enlaces del sitio.
 
 El texto aparece a la izquierda. Los puntos suspensivos indican que el párrafo continúa en la diapositiva siguiente. Al ampliar o mover una foto, el texto se oculta y la reproducción queda en pausa.
 
@@ -43,7 +47,7 @@ Funciona mejor con artículos HTML. Pueden quedar fuera las imágenes de fondo, 
 
 ### Privacidad y permisos
 
-ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
+ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El permiso `storage` permite recordar en este navegador los dominios en los que activaste la ampliación. Al desactivarla se elimina la preferencia de ese dominio. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
 
 ### Desarrollo
 
@@ -80,17 +84,21 @@ Voluntary donations keep ZenWeb running. Your contribution helps maintain the ex
 
 | Action | Control |
 | --- | --- |
-| Pause or resume | Click the slide or press Space |
+| Pause or resume | Use the playback button or press Space |
 | Pause temporarily | Hover over the photo and move the pointer away to resume |
 | Go to the previous or next slide | Left and right arrow keys |
 | Jump to another slide or change playback speed | Bottom toolbar |
+| Navigate a tall photo at 100% | On-screen arrow or ↓ and ↑ keys |
 | Zoom up to 6× while paused | Mouse wheel or `+` and `-` keys |
 | Pan while paused | Drag the photo |
 | Reset the view and bring back the text | Press `0` |
-| Open the article in a new tab | Click the favicon or domain name |
 | Exit full screen or close the slideshow | Press `Esc` |
 
 ### Photos and reading
+
+Photos fit the screen by default. Enable **Autoscroll** to view them at 100%. When a photo exceeds the screen width or height, ZenWeb pans across the entire image before advancing. Press the right arrow at any time to skip ahead. ZenWeb remembers this setting separately for each domain and subdomain.
+
+The domain, photos, and text do not respond to clicks during playback. Close ZenWeb to use the site’s links again.
 
 Text appears on the left. An ellipsis indicates that the paragraph continues on the next slide. Zooming in or dragging a photo hides the text and pauses playback.
 
@@ -100,7 +108,7 @@ ZenWeb works best with HTML articles. It may miss background images, embedded fr
 
 ### Privacy and permissions
 
-ZenWeb uses `activeTab` to access the current tab temporarily when you activate the extension and `scripting` to run the slideshow in that tab. It processes the article in your browser and requests photos and the favicon from their hosting servers. It does not send the article to analytics services or display GPS coordinates.
+ZenWeb uses `activeTab` to access the current tab temporarily when you activate the extension and `scripting` to run the slideshow in that tab. The `storage` permission lets ZenWeb remember enabled domains in this browser. Turning the setting off removes the entry for that domain. It processes the article in your browser and requests photos and the favicon from their hosting servers. It does not send the article to analytics services or display GPS coordinates.
 
 ### Development
 
