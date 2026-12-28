@@ -37,7 +37,7 @@ ZenWeb se sostiene gracias a donaciones voluntarias. Tu aporte ayuda a mantener 
 
 Por defecto, las fotos se ajustan a la pantalla. Activa **Autoscroll** para verlas al 100 %. Si la foto supera el ancho o la altura de la pantalla, ZenWeb recorre toda la imagen antes de avanzar. Puedes saltar a la siguiente diapositiva en cualquier momento con la flecha derecha. ZenWeb recuerda Autoscroll y la velocidad (de 0,2× a 2×) por dominio y subdominio, incluso después de cerrar y volver a abrir la presentación. La velocidad controla tanto el desplazamiento como la duración de las diapositivas.
 
-Durante la presentación, el dominio, las fotos y el texto no responden a clics. Cierra ZenWeb para volver a usar los enlaces del sitio.
+Haz clic en el dominio para abrir el artículo en otra pestaña. Las fotos y el texto no responden a clics. Cierra ZenWeb para volver a usar los enlaces del sitio.
 
 El texto aparece a la izquierda. Los puntos suspensivos indican que el párrafo continúa en la diapositiva siguiente. Al ampliar o mover una foto, el texto se oculta y la reproducción queda en pausa.
 
@@ -98,7 +98,7 @@ Voluntary donations keep ZenWeb running. Your contribution helps maintain the ex
 
 Photos fit the screen by default. Enable **Autoscroll** to view them at 100%. When a photo exceeds the screen width or height, ZenWeb pans across the entire image before advancing. Press the right arrow at any time to skip ahead. ZenWeb remembers Autoscroll and playback speed (0.2× to 2×) for each domain and subdomain across sessions. The speed setting controls both scrolling and slide duration.
 
-The domain, photos, and text do not respond to clicks during playback. Close ZenWeb to use the site’s links again.
+Click the domain to open the article in a new tab. Photos and text do not respond to clicks. Close ZenWeb to use the site’s links again.
 
 Text appears on the left. An ellipsis indicates that the paragraph continues on the next slide. Zooming in or dragging a photo hides the text and pauses playback.
 

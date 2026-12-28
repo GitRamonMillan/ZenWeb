@@ -219,7 +219,11 @@
   }
   const top = add(screen,'header')
   add(top,'b','ZENWEB')
-  const source=add(top,'div','','source')
+  const source=add(top,'a','','source')
+  source.href=location.href
+  source.target='_blank'
+  source.rel='noopener noreferrer'
+  source.title=source.href
   const icon=add(source,'img')
   icon.alt=''
   const icons=[...document.querySelectorAll('link[rel~="icon" i][href],link[rel^="apple-touch-icon" i][href]')]
@@ -306,12 +310,14 @@
     // Intercept before document capture listeners. The closed shadow tree
     // exposes only its host here, so resolve pointer and keyboard targets inside it.
     event.stopImmediatePropagation()
-    if (event.target!==host || event.type!=='click') {
+    if (event.target!==host || event.type==='dblclick') {
       event.preventDefault()
       return
     }
-    const target=event.detail===0 ? shadow.activeElement :
+    const target=event.type==='click' && event.detail===0 ? shadow.activeElement :
       shadow.elementFromPoint(event.clientX,event.clientY)
+    if (source.contains(target) && (event.type==='click' || event.button===1)) return
+    if (event.type!=='click') return event.preventDefault()
     if (target===seek || target===speed || target?.closest('select')===speed) return
     event.preventDefault()
     const control=target?.closest('button')
