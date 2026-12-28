@@ -19,8 +19,20 @@
   let autoScroll=scrollPref.value ?? false
   let preferenceError=scrollPref.reason?.message || ''
   if (globalThis.closeZenWeb) return
-  const root = ['.entry-content','.wp-block-post-content','[itemprop="articleBody"]','.post-content','article','main']
-    .map(s => document.querySelector(s)).find(Boolean) || document.body
+  // A theme may reuse entry-content for menus, popups and nested ads.
+  const excludedRoots='nav,aside,footer,dialog,[role="dialog"],[hidden],[aria-hidden="true"],.ct-popup-content'
+  const main=document.querySelector('main,[role="main"]')
+  const selectors=['article.hentry > .entry-content','article > .entry-content',
+    '[itemprop="articleBody"]','.wp-block-post-content','.entry-content','.post-content']
+  function articleBody(scope) {
+    for (const selector of selectors) {
+      const matches=[...scope.querySelectorAll(selector)].filter(el=>
+        !el.closest(excludedRoots) && el.querySelector('p,img,li,blockquote,figcaption'))
+      if (matches.length) return matches.reduce((a,b)=>a.textContent.length>=b.textContent.length?a:b)
+    }
+  }
+  const root=(main && articleBody(main)) || articleBody(document) ||
+    main?.querySelector('article') || main || document.querySelector('article') || document.body
   const title = (root.closest('article')?.querySelector('h1') || document.querySelector('h1'))?.innerText.trim() || document.title
   function names(tag) {
     if (Array.isArray(tag)) return tag.map(names).filter(Boolean).join(', ')
@@ -83,7 +95,10 @@
   const selector=blockLayout
     ? 'section.image-block img, section.heading-block :is(h2,h3,h4), section.paragraph-block .content, section.paragraph-block p'
     : 'h1,h2,h3,h4,p,li,img,figcaption,blockquote,pre'
+  const promotions=new Set([...root.querySelectorAll('.wp-block-stackable-columns')]
+    .filter(box=>box.querySelector('a[rel~="sponsored"],a[rel~="nofollow"][target="_blank"]') && box.querySelector('.stk-img')))
   for (const el of root.querySelectorAll(selector)) {
+    if (promotions.has(el.closest('.wp-block-stackable-columns'))) continue
     if (el.closest('nav,footer,aside,form,button,[hidden],[aria-hidden="true"],.jp-relatedposts,.related-posts,.comments,#comments,.sharedaddy,.avatar,.advertisement,.social-share,.entry-meta')) continue
     if (el.matches('img')) {
       const candidates=imageSources(el)

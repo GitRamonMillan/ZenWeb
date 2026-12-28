@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ZenWeb",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Reproduce artículos y fotografías como una presentación animada.",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {"default_title": "Reproducir con ZenWeb"},
