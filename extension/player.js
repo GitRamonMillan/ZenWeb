@@ -7,13 +7,17 @@
     }
     return result.enabled
   }
-  let autoScroll=false
-  let preferenceError=''
-  try {
-    autoScroll=await sitePreference()
-  } catch (error) {
-    preferenceError=error.message
+  const rates=[.2,.3,.4,.5,.75,1,1.25,1.5,2]
+  async function siteSpeed(value) {
+    const result=await chrome.runtime.sendMessage({type:'zenweb.speed',value})
+    if (!rates.includes(result?.rate) || (value!==undefined && result.rate!==value)) {
+      throw new Error(result?.error || 'No se pudo verificar la velocidad')
+    }
+    return result.rate
   }
+  const [scrollPref,speedPref]=await Promise.allSettled([sitePreference(),siteSpeed()])
+  let autoScroll=scrollPref.value ?? false
+  let preferenceError=scrollPref.reason?.message || ''
   if (globalThis.closeZenWeb) return
   const root = ['.entry-content','.wp-block-post-content','[itemprop="articleBody"]','.post-content','article','main']
     .map(s => document.querySelector(s)).find(Boolean) || document.body
@@ -353,8 +357,20 @@
   const count = add(bar,'output')
   const speed = add(bar,'select')
   speed.setAttribute('aria-label','Velocidad')
-  for (const rate of [.5,.75,1,1.25,1.5,2]) add(speed,'option',rate+'×').value=rate
-  speed.value=1
+  for (const rate of rates) add(speed,'option',rate+'×').value=rate
+  speed.value=speedPref.value ?? 1
+  const warning=add(bar,'output','⚠')
+  warning.title='Velocidad solo para esta sesión. Recarga ZenWeb y la pestaña.'
+  warning.hidden=speedPref.status==='fulfilled'
+  speed.onchange=async()=>{
+    const selected=speed.value
+    try {
+      await siteSpeed(Number(selected))
+      if (selected===speed.value) warning.hidden=true
+    } catch {
+      if (selected===speed.value) warning.hidden=false
+    }
+  }
   button(bar,'Pantalla completa','⛶',async()=>{
     try {
       if (shadow.fullscreenElement===screen) await document.exitFullscreen()

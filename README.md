@@ -35,7 +35,7 @@ ZenWeb se sostiene gracias a donaciones voluntarias. Tu aporte ayuda a mantener 
 
 ### Fotos y lectura
 
-Por defecto, las fotos se ajustan a la pantalla. Activa **Autoscroll** para verlas al 100 %. Si la foto supera el ancho o la altura de la pantalla, ZenWeb recorre toda la imagen antes de avanzar. Puedes saltar a la siguiente diapositiva en cualquier momento con la flecha derecha. ZenWeb recuerda la opción por dominio y subdominio.
+Por defecto, las fotos se ajustan a la pantalla. Activa **Autoscroll** para verlas al 100 %. Si la foto supera el ancho o la altura de la pantalla, ZenWeb recorre toda la imagen antes de avanzar. Puedes saltar a la siguiente diapositiva en cualquier momento con la flecha derecha. ZenWeb recuerda Autoscroll y la velocidad (de 0,2× a 2×) por dominio y subdominio, incluso después de cerrar y volver a abrir la presentación. La velocidad controla tanto el desplazamiento como la duración de las diapositivas.
 
 Durante la presentación, el dominio, las fotos y el texto no responden a clics. Cierra ZenWeb para volver a usar los enlaces del sitio.
 
@@ -47,7 +47,7 @@ Funciona mejor con artículos HTML. Pueden quedar fuera las imágenes de fondo, 
 
 ### Privacidad y permisos
 
-ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El permiso `storage` permite recordar en este navegador los dominios en los que activaste la ampliación. Al desactivarla se elimina la preferencia de ese dominio. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
+ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El permiso `storage` permite recordar en este navegador la velocidad y Autoscroll por sitio. Volver a 1× o desactivar Autoscroll elimina solo la preferencia correspondiente. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
 
 ### Desarrollo
 
@@ -96,7 +96,7 @@ Voluntary donations keep ZenWeb running. Your contribution helps maintain the ex
 
 ### Photos and reading
 
-Photos fit the screen by default. Enable **Autoscroll** to view them at 100%. When a photo exceeds the screen width or height, ZenWeb pans across the entire image before advancing. Press the right arrow at any time to skip ahead. ZenWeb remembers this setting separately for each domain and subdomain.
+Photos fit the screen by default. Enable **Autoscroll** to view them at 100%. When a photo exceeds the screen width or height, ZenWeb pans across the entire image before advancing. Press the right arrow at any time to skip ahead. ZenWeb remembers Autoscroll and playback speed (0.2× to 2×) for each domain and subdomain across sessions. The speed setting controls both scrolling and slide duration.
 
 The domain, photos, and text do not respond to clicks during playback. Close ZenWeb to use the site’s links again.
 
@@ -108,7 +108,7 @@ ZenWeb works best with HTML articles. It may miss background images, embedded fr
 
 ### Privacy and permissions
 
-ZenWeb uses `activeTab` to access the current tab temporarily when you activate the extension and `scripting` to run the slideshow in that tab. The `storage` permission lets ZenWeb remember enabled domains in this browser. Turning the setting off removes the entry for that domain. It processes the article in your browser and requests photos and the favicon from their hosting servers. It does not send the article to analytics services or display GPS coordinates.
+ZenWeb uses `activeTab` to access the current tab temporarily when you activate the extension and `scripting` to run the slideshow in that tab. The `storage` permission lets ZenWeb remember speed and Autoscroll for each site in this browser. Returning to 1× or disabling Autoscroll removes only the corresponding preference. It processes the article in your browser and requests photos and the favicon from their hosting servers. It does not send the article to analytics services or display GPS coordinates.
 
 ### Development
 
