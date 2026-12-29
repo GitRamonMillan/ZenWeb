@@ -1,0 +1,65 @@
+{
+  "description": {
+    "message": "Turn articles and blogs into slideshows with photos, text, zoom and automatic scrolling."
+  },
+  "openPlayer": {
+    "message": "Play with ZenWeb"
+  },
+  "unsupported": {
+    "message": "Open an article on a supported web page"
+  },
+  "prefError": {
+    "message": "Could not verify the setting"
+  },
+  "speedError": {
+    "message": "Could not verify the speed"
+  },
+  "emptyArticle": {
+    "message": "No content found to play."
+  },
+  "scrollHint": {
+    "message": "Autoscroll · Show at 100% and pan automatically on "
+  },
+  "onLabel": {
+    "message": "On"
+  },
+  "offLabel": {
+    "message": "Off"
+  },
+  "sessionWarning": {
+    "message": " · This session only. Reload ZenWeb and the tab. "
+  },
+  "closePlayer": {
+    "message": "Close (Esc)"
+  },
+  "backSlide": {
+    "message": "Previous"
+  },
+  "playPause": {
+    "message": "Play or pause"
+  },
+  "nextSlide": {
+    "message": "Next"
+  },
+  "positionLabel": {
+    "message": "Position"
+  },
+  "speedLabel": {
+    "message": "Speed"
+  },
+  "speedWarning": {
+    "message": "Speed applies only to this session. Reload ZenWeb and the tab."
+  },
+  "fullscreenLabel": {
+    "message": "Full screen"
+  },
+  "moreBelow": {
+    "message": "Scroll down (↓)"
+  },
+  "hoverPause": {
+    "message": "Paused while hovering"
+  },
+  "noImage": {
+    "message": "Image unavailable"
+  }
+}

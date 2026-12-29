@@ -3,7 +3,7 @@
   async function sitePreference(value) {
     const result=await chrome.runtime.sendMessage({type:'zenweb.tall',value})
     if (typeof result?.enabled!=='boolean' || (value!==undefined && result.enabled!==value)) {
-      throw new Error(result?.error || 'No se pudo verificar la preferencia')
+      throw new Error(result?.error || chrome.i18n.getMessage('prefError'))
     }
     return result.enabled
   }
@@ -11,7 +11,7 @@
   async function siteSpeed(value) {
     const result=await chrome.runtime.sendMessage({type:'zenweb.speed',value})
     if (!rates.includes(result?.rate) || (value!==undefined && result.rate!==value)) {
-      throw new Error(result?.error || 'No se pudo verificar la velocidad')
+      throw new Error(result?.error || chrome.i18n.getMessage('speedError'))
     }
     return result.rate
   }
@@ -39,7 +39,15 @@
     if (typeof tag==='string') return tag.replace(/\0/g,'').trim()
     return tag ? names(tag.description || tag.value) : ''
   }
-  async function readMetadata(url,signal,fallback) {
+  function photoCaption(img) {
+    const link=img.closest('a')
+    return names(img.title) || names(link?.title) || names(img.getAttribute('aria-label')) ||
+      names(img.alt) || names(link?.getAttribute('aria-label'))
+  }
+  function photoDetails(author,caption,technical='') {
+    return [author,technical || (caption!==author && caption)].filter(Boolean).join('\n')
+  }
+  async function readMetadata(url,signal,fallback,caption) {
     const response=await fetch(url,{signal,credentials:'omit',cache:'force-cache'})
     if (!response.ok || Number(response.headers.get('content-length'))>32000000) return ''
     const tags=ExifReader.load(await response.arrayBuffer(),{expanded:true})
@@ -55,7 +63,8 @@
     const focal=parseFloat(field('FocalLength'))
     const settings=[Number.isFinite(focal) && Math.round(focal*100)/100+' mm',field('FNumber'),
       exposure && exposure.replace(/\s*s$/,'')+' s',iso && 'ISO '+iso].filter(Boolean).join(' · ')
-    return [author,camera || field('LensModel'),settings,date].filter(Boolean).join('\n')
+    const technical=[camera || field('LensModel'),settings,date].filter(Boolean).join('\n')
+    return photoDetails(author,caption,technical)
   }
   const blocks = []
   function imageSources(img) {
@@ -111,7 +120,7 @@
       const author=figure?.querySelector('[itemprop="creator"],[itemprop="author"],[itemprop="creditText"]')
       const credit=el.dataset.author || el.dataset.photographer || el.dataset.credit ||
         figure?.dataset.credit || author?.getAttribute('content') || author?.textContent
-      blocks.push({credit:names(credit),sources,candidates,seconds:5})
+      blocks.push({credit:names(credit),caption:photoCaption(el),sources,candidates,seconds:5})
       continue
     }
     if (el.querySelector('p,li,blockquote,pre') || !el.getClientRects().length) continue
@@ -126,7 +135,7 @@
     }
   }
   const playable = blocks.length > 0
-  blocks.unshift({text:playable ? title || location.hostname : 'No se encontró contenido para reproducir.',seconds:4})
+  blocks.unshift({text:playable ? title || location.hostname : chrome.i18n.getMessage('emptyArticle'),seconds:4})
   // In image-first layouts keep the photo through the following paragraphs.
   const photoFirst=blockLayout && blocks[1]?.sources
   const slides = []
@@ -140,7 +149,7 @@
     for (let j=0; j<Math.max(lines.length,photos.length); j++) {
       const line=lines[j]
       lastPhoto=photos[j] || lastPhoto
-      slides.push({credit:lastPhoto?.credit,sources:lastPhoto?.sources,candidates:lastPhoto?.candidates,text:line?.text,seconds:Math.max(5,line?.seconds || 0)})
+      slides.push({credit:lastPhoto?.credit,caption:lastPhoto?.caption,sources:lastPhoto?.sources,candidates:lastPhoto?.candidates,text:line?.text,seconds:Math.max(5,line?.seconds || 0)})
     }
   }
   function add(parent,tag,content='',cls='') {
@@ -171,7 +180,8 @@
     @media(max-aspect-ratio:1/1){p{width:80%;font-size:4.6vw}.captioned::after{background:linear-gradient(90deg,#060b12df,#060b1266)}}
     small{white-space:pre-line;text-align:right;box-sizing:border-box;position:absolute;z-index:2;width:max-content;visibility:hidden;pointer-events:none;background:rgba(8,11,16,.370588);color:white;border-radius:5px;padding:5px 9px;font:500 14px/1.35 system-ui;overflow-wrap:anywhere;max-width:60vw}
     small:empty{display:none}
-    header,footer{position:absolute;left:0;right:0;padding:18px 4%;display:flex;align-items:center;gap:12px;background:linear-gradient(#000a,transparent);transition:opacity .35s}
+    header,footer{position:absolute;left:0;right:0;padding:18px 4%;display:flex;align-items:center;gap:12px;background:linear-gradient(#000a,transparent)}
+    header,footer,small{transition:opacity .35s}
     footer{bottom:0;background:linear-gradient(transparent,#000c);gap:clamp(2px,1vw,16px)}
     b{color:#9bf3d5;letter-spacing:3px} span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
     .source{display:flex;align-items:center;gap:7px;max-width:36vw;min-width:0;color:white}
@@ -188,7 +198,7 @@
     input{width:0;flex:1;accent-color:#9bf3d5;cursor:pointer}
     output{font-variant-numeric:tabular-nums}
     header{z-index:2;background:linear-gradient(#060b12ec,#060b12a8 65%,transparent);text-shadow:0 1px 4px #000}
-    .idle footer{opacity:0}.idle{cursor:none}
+    .idle header,.idle footer,.idle small{opacity:0}.idle{cursor:none}
     @media(max-width:480px){footer{padding:10px 1%}output{font-size:12px}}
   `)
   const dialog = add(shadow,'dialog')
@@ -207,7 +217,7 @@
     const bounds=screen.getBoundingClientRect()
     const margin=12
     const right=Math.min(bounds.right,r.right)-margin
-    const controlsTop=dialog.classList.contains('idle') ? bounds.bottom : bar.getBoundingClientRect().top
+    const controlsTop=bar.getBoundingClientRect().top
     const bottom=Math.min(controlsTop,r.bottom)-margin
     const width=right-Math.max(bounds.left,r.left)-margin
     const height=bottom-Math.max(top.getBoundingClientRect().bottom,r.top)-margin
@@ -285,6 +295,7 @@
     photo.style.transformOrigin=autoScroll ? ((dx?'left':'center')+' '+(dy?'top':'center')) : ''
     photo.style.width=width+'px'
     photo.style.height='auto'
+    holdingPhoto=false
     motion?.cancel()
     motion=null
     slideSeconds=slides[index].seconds
@@ -345,6 +356,8 @@
     } finally {
       scrollSwitch.disabled=false
     }
+    if (!dialog.open) return
+    stage.focus({preventScroll:true})
     autoScroll=next
     renderSwitch()
     resetView()
@@ -355,33 +368,33 @@
   scrollSwitch.setAttribute('role','switch')
   function renderSwitch() {
     scrollSwitch.setAttribute('aria-checked',String(autoScroll))
-    scrollSwitch.title='Autoscroll · Imagen al 100 % y desplazamiento automático de la imagen en '+location.hostname+' · '+(autoScroll?'Activado':'Desactivado')
+    scrollSwitch.title=chrome.i18n.getMessage('scrollHint')+location.hostname+' · '+(autoScroll?chrome.i18n.getMessage('onLabel'):chrome.i18n.getMessage('offLabel'))
     scrollSwitch.textContent='Autoscroll'
     if (preferenceError) {
       scrollSwitch.textContent+=' ⚠'
-      scrollSwitch.title+=' · Solo para esta sesión. Recarga ZenWeb y la pestaña. '+preferenceError
+      scrollSwitch.title+=chrome.i18n.getMessage('sessionWarning')+preferenceError
     }
   }
   renderSwitch()
-  button(top,'Cerrar (Esc)','×',close)
+  button(top,chrome.i18n.getMessage('closePlayer'),'×',close)
   screen.onfullscreenchange=()=>{if (!shadow.fullscreenElement) wake()}
   dialog.oncancel = e => {e.preventDefault(); close()}
   const bar = add(screen,'footer')
-  button(bar,'Anterior','❮',()=>go(index-1))
-  const play = button(bar,'Reproducir o pausar','Ⅱ',toggle)
-  button(bar,'Siguiente','❯',()=>go(index+1))
+  button(bar,chrome.i18n.getMessage('backSlide'),'❮',()=>go(index-1))
+  const play = button(bar,chrome.i18n.getMessage('playPause'),'Ⅱ',toggle)
+  button(bar,chrome.i18n.getMessage('nextSlide'),'❯',()=>go(index+1))
   const seek = add(bar,'input')
   seek.type='range'
   seek.step='0.001'
   seek.max=slides.length
-  seek.setAttribute('aria-label','Posición')
+  seek.setAttribute('aria-label',chrome.i18n.getMessage('positionLabel'))
   const count = add(bar,'output')
   const speed = add(bar,'select')
-  speed.setAttribute('aria-label','Velocidad')
+  speed.setAttribute('aria-label',chrome.i18n.getMessage('speedLabel'))
   for (const rate of rates) add(speed,'option',rate+'×').value=rate
   speed.value=speedPref.value ?? 1
   const warning=add(bar,'output','⚠')
-  warning.title='Velocidad solo para esta sesión. Recarga ZenWeb y la pestaña.'
+  warning.title=chrome.i18n.getMessage('speedWarning')
   warning.hidden=speedPref.status==='fulfilled'
   speed.onchange=async()=>{
     const selected=speed.value
@@ -392,13 +405,13 @@
       if (selected===speed.value) warning.hidden=false
     }
   }
-  button(bar,'Pantalla completa','⛶',async()=>{
+  button(bar,chrome.i18n.getMessage('fullscreenLabel'),'⛶',async()=>{
     try {
       if (shadow.fullscreenElement===screen) await document.exitFullscreen()
       else await screen.requestFullscreen()
     } catch { /* El navegador puede bloquear pantalla completa. */ }
   })
-  const more=button(screen,'Ver más abajo (↓)','↓',()=>scrollPhoto(1))
+  const more=button(screen,chrome.i18n.getMessage('moreBelow'),'↓',()=>scrollPhoto(1))
   more.className='more'
   more.hidden=true
   function scrollPhoto(direction) {
@@ -414,7 +427,7 @@
     if (hovering===value) return
     hovering=value
     last=performance.now()
-    play.title=hovering && playing ? 'Pausa temporal al pasar el cursor' : 'Reproducir o pausar'
+    play.title=hovering && playing ? chrome.i18n.getMessage('hoverPause') : chrome.i18n.getMessage('playPause')
     wake()
     update()
   }
@@ -499,29 +512,23 @@
   function update() {
     stage.classList.toggle("paused",!playing || hovering)
     const fraction=elapsed/slideSeconds
-    if (motion) motion.currentTime=fraction*1000
+    if (motion && !holdingPhoto) motion.currentTime=fraction*1000
     seek.value=index+fraction
     play.textContent=playing && !hovering?'Ⅱ':fraction>=1?'↻':'▶'
   }
-  let loadStart
+  let loadStart, holdingPhoto=false
   function go(target,fraction=0) {
     setHover(false)
     resetView()
-    creditRequest?.abort()
-    creditLabel.style.visibility='hidden'
-    creditLabel.textContent=''
-    photo=null
-    loadStart=performance.now()
     const previous=index
     index=Math.max(0,Math.min(target,slides.length-1))
     const slide=slides[index]
-    route=null
+    const reuse=photo?.isConnected && slide.sources && slide.sources[0]===slides[previous].sources?.[0]
     slideSeconds=slide.seconds
     pendingFraction=slide.sources ? fraction : 0
     elapsed=slideSeconds*fraction
     last=performance.now()
     count.textContent=(index+1)+' / '+slides.length
-    const scene=document.createElement('section')
     const oldText=captions.lastElementChild
     const duration=reduced ? 0 : 340
     if (oldText) {
@@ -533,6 +540,20 @@
       const text=add(captions,'p',slide.text,index?'':'cover')
       text.animate([{opacity:0},{opacity:1}],{duration:duration*1.5,delay:oldText?duration:0,fill:'both',easing:'ease-out'})
     }
+    if (reuse) {
+      // Keep the paused zoom or scroll at its current position across captions.
+      holdingPhoto=true
+      update()
+      return
+    }
+    holdingPhoto=false
+    route=null
+    creditRequest?.abort()
+    creditLabel.style.visibility='hidden'
+    creditLabel.textContent=''
+    photo=null
+    loadStart=performance.now()
+    const scene=document.createElement('section')
     let subject
     if (slide.sources) {
       const bg=add(scene,'img','','blur')
@@ -571,15 +592,15 @@
         checkLargerVariant()
         bg.src=subject.src
         creditRequest?.abort()
-        creditLabel.textContent=slide.credit || ''
+        creditLabel.textContent=photoDetails(slide.credit,slide.caption)
         creditRequest=new AbortController()
-        readMetadata(subject.src,creditRequest.signal,slide.credit).then(details=>{
+        readMetadata(subject.src,creditRequest.signal,slide.credit,slide.caption).then(details=>{
           if (details && subject===photo) creditLabel.textContent=details
         }).catch(()=>{ /* Missing metadata or cross-origin access denied. */ })
       }
       subject.onerror=()=>{
         if (++attempt<slide.sources.length) subject.src=slide.sources[attempt]
-        else {subject.remove(); if (!slide.text) add(scene,'p','Imagen no disponible')}
+        else {subject.remove(); if (!slide.text) add(scene,'p',chrome.i18n.getMessage('noImage'))}
       }
       subject.src=slide.sources[0]
     }
@@ -591,7 +612,9 @@
     }
     motion=null
     preload=new Image()
-    if (slides[index+1]?.sources) preload.src=slides[index+1].sources[0]
+    let next=index+1
+    while (slide.sources && slides[next]?.sources?.[0]===slide.sources[0]) next++
+    if (slides[next]?.sources) preload.src=slides[next].sources[0]
     update()
   }
   seek.oninput=()=>{

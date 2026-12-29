@@ -1,0 +1,65 @@
+{
+  "description": {
+    "message": "Convierte artículos y blogs en presentaciones con fotografías, texto, zoom y desplazamiento automático."
+  },
+  "openPlayer": {
+    "message": "Reproducir con ZenWeb"
+  },
+  "unsupported": {
+    "message": "Abre un artículo en una página web compatible"
+  },
+  "prefError": {
+    "message": "No se pudo verificar la preferencia"
+  },
+  "speedError": {
+    "message": "No se pudo verificar la velocidad"
+  },
+  "emptyArticle": {
+    "message": "No se encontró contenido para reproducir."
+  },
+  "scrollHint": {
+    "message": "Autoscroll · Imagen al 100 % y desplazamiento automático de la imagen en "
+  },
+  "onLabel": {
+    "message": "Activado"
+  },
+  "offLabel": {
+    "message": "Desactivado"
+  },
+  "sessionWarning": {
+    "message": " · Solo para esta sesión. Recarga ZenWeb y la pestaña. "
+  },
+  "closePlayer": {
+    "message": "Cerrar (Esc)"
+  },
+  "backSlide": {
+    "message": "Anterior"
+  },
+  "playPause": {
+    "message": "Reproducir o pausar"
+  },
+  "nextSlide": {
+    "message": "Siguiente"
+  },
+  "positionLabel": {
+    "message": "Posición"
+  },
+  "speedLabel": {
+    "message": "Velocidad"
+  },
+  "speedWarning": {
+    "message": "Velocidad solo para esta sesión. Recarga ZenWeb y la pestaña."
+  },
+  "fullscreenLabel": {
+    "message": "Pantalla completa"
+  },
+  "moreBelow": {
+    "message": "Ver más abajo (↓)"
+  },
+  "hoverPause": {
+    "message": "Pausa temporal al pasar el cursor"
+  },
+  "noImage": {
+    "message": "Imagen no disponible"
+  }
+}
