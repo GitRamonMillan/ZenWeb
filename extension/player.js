@@ -22,7 +22,8 @@
   // A theme may reuse entry-content for menus, popups and nested ads.
   const excludedRoots='nav,aside,footer,dialog,[role="dialog"],[hidden],[aria-hidden="true"],.ct-popup-content'
   const main=document.querySelector('main,[role="main"]')
-  const selectors=['article.hentry > .entry-content','article > .entry-content',
+  const selectors=['.elementor-widget-theme-post-content',
+    'article.hentry > .entry-content','article > .entry-content',
     '[itemprop="articleBody"]','.wp-block-post-content','.entry-content','.post-content']
   function articleBody(scope) {
     for (const selector of selectors) {
@@ -108,8 +109,9 @@
     .filter(box=>box.querySelector('a[rel~="sponsored"],a[rel~="nofollow"][target="_blank"]') && box.querySelector('.stk-img')))
   for (const el of root.querySelectorAll(selector)) {
     if (promotions.has(el.closest('.wp-block-stackable-columns'))) continue
-    if (el.closest('nav,footer,aside,form,button,[hidden],[aria-hidden="true"],.jp-relatedposts,.related-posts,.comments,#comments,.sharedaddy,.avatar,.advertisement,.social-share,.entry-meta')) continue
+    if (el.closest('nav,[role="navigation"],footer,aside,form,button,[hidden],[aria-hidden="true"],.jp-relatedposts,.related-posts,.comments,#comments,.sharedaddy,.avatar,.advertisement,.social-share,.entry-meta')) continue
     if (el.matches('img')) {
+      if (el.closest('a[rel~="nofollow"][href*="/go/"][href*="banner"]')) continue
       const candidates=imageSources(el)
       if (!candidates.length || seen.has(candidates[0].url)) continue
       if (!el.dataset.src && el.width && el.width<96 && el.naturalWidth<200 &&

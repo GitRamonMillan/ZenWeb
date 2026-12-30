@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.2
+
+### Español
+
+- ZenWeb identifica el contenido principal en artículos de Elementor y evita confundirlo con entradas recomendadas.
+- La presentación omite los índices marcados como navegación y algunos banners promocionales.
+
+### English
+
+- ZenWeb now identifies the main article in Elementor layouts and avoids selecting recommended posts.
+- Slideshows skip tables of contents marked as navigation and certain promotional banners.
+
 ## 2.0.0
 
 ### Español

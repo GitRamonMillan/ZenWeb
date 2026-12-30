@@ -45,6 +45,22 @@ ZenWeb busca imágenes de alta resolución en enlaces, `srcset`, `picture` y atr
 
 Funciona mejor con artículos HTML. Pueden quedar fuera las imágenes de fondo, los marcos incrustados y las galerías sin cargar. Si aparecen más fotos al desplazarte por el artículo, vuelve a abrir ZenWeb. Los metadatos pueden faltar si el sitio los eliminó, bloquea la lectura del archivo o informa un tamaño superior a 32 MB.
 
+### Plataformas y formatos compatibles
+
+| Plataforma o formato | Qué reconoce ZenWeb |
+|---|---|
+| WordPress clásico | Texto, fotografías y pies de foto del artículo. |
+| WordPress con Gutenberg | El contenido principal del editor de bloques. |
+| WordPress con Elementor | El cuerpo del artículo, separado de las entradas recomendadas. |
+| WordPress con Stackable | Algunos bloques promocionales que se omiten en la presentación. |
+| Blogs fotográficos por bloques | Secuencias en las que cada foto permanece visible durante la lectura del texto que la sigue. |
+| HTML estándar | Artículos con títulos, párrafos, listas e imágenes. |
+| Schema.org | El cuerpo del artículo marcado con `itemprop="articleBody"`. |
+
+La compatibilidad puede variar según la plantilla, los complementos y la estructura de cada sitio.
+
+🚀 **ZenWeb está en constante evolución.** Probamos continuamente nuevos sitios web y ampliamos el soporte para más plataformas, formatos y estilos de publicación.
+
 ### Privacidad y permisos
 
 ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El permiso `storage` permite recordar en este navegador la velocidad y Autoscroll por sitio. Volver a 1× o desactivar Autoscroll elimina solo la preferencia correspondiente. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
@@ -105,6 +121,22 @@ Text appears on the left. An ellipsis indicates that the paragraph continues on 
 ZenWeb looks for high-resolution images in links, `srcset`, `picture` elements, and lazy-loading attributes. During automatic playback, it limits image scaling based on the display’s pixel density. The bottom-right corner of each photo shows available credits and camera details, including the camera model, aperture, exposure time, ISO, and capture date.
 
 ZenWeb works best with HTML articles. It may miss background images, embedded frames, and galleries that haven’t loaded yet. If more photos appear as you scroll through an article, reopen ZenWeb. Metadata may be unavailable if the site removes it, blocks access to the file, or reports a file size over 32 MB.
+
+### Supported platforms and formats
+
+| Platform or format | What ZenWeb recognizes |
+|---|---|
+| Classic WordPress | Article text, photos, and captions. |
+| WordPress with Gutenberg | The main content from the block editor. |
+| WordPress with Elementor | The article body, separate from recommended posts. |
+| WordPress with Stackable | Certain promotional blocks that ZenWeb skips during playback. |
+| Block-based photography blogs | Photo sequences where each image stays visible while you read the text that follows it. |
+| Standard HTML | Articles with headings, paragraphs, lists, and images. |
+| Schema.org | Article content marked with `itemprop="articleBody"`. |
+
+Compatibility may vary depending on each site’s theme, plugins, and structure.
+
+🚀 **ZenWeb is constantly evolving.** We continuously test new websites and expand support for more platforms, formats, and publishing styles.
 
 ### Privacy and permissions
 
