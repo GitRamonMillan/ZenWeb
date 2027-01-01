@@ -57,11 +57,15 @@ Funciona mejor con artículos HTML. Pueden quedar fuera las imágenes de fondo, 
 | HTML estándar | Artículos con títulos, párrafos, listas e imágenes. |
 | Schema.org | El cuerpo del artículo marcado con `itemprop="articleBody"`. |
 
+ZenWeb compara los bloques de la página según sus párrafos, fotografías, enlaces y relación con el título. Así puede identificar galerías con poco texto y artículos en plantillas que usan `.post-entry`. También busca la portada justo antes del artículo y descarta los bloques de comentarios recientes y los menús que reconoce.
+
 La compatibilidad puede variar según la plantilla, los complementos y la estructura de cada sitio.
 
 🚀 **ZenWeb está en constante evolución.** Probamos continuamente nuevos sitios web y ampliamos el soporte para más plataformas, formatos y estilos de publicación.
 
 ### Privacidad y permisos
+
+[Política de privacidad](PRIVACY.md#español)
 
 ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `scripting` para ejecutar el reproductor en ella. El permiso `storage` permite recordar en este navegador la velocidad y Autoscroll por sitio. Volver a 1× o desactivar Autoscroll elimina solo la preferencia correspondiente. El análisis se realiza en el navegador. La extensión solicita las fotos y el favicon a los servidores que los alojan. No envía el artículo a servicios de análisis ni muestra coordenadas GPS.
 
@@ -70,6 +74,8 @@ ZenWeb usa `activeTab` para acceder temporalmente a la pestaña que activas y `s
 La carpeta [extension](extension) contiene la extensión Manifest V3 lista para cargar. No requiere compilación. [worker.js](extension/worker.js) responde al clic en el icono y [player.js](extension/player.js) extrae el contenido y gestiona la presentación.
 
 Para validar la sintaxis y generar `ZenWeb.zip` en macOS o Linux, ejecuta `sh scripts/package.sh` desde el proyecto con Node.js, zip y unzip instalados. El paquete incluye únicamente los archivos de la extensión. Si utilizas ese ZIP, descomprímelo y selecciona directamente la carpeta que contiene `manifest.json`.
+
+Para probar la extracción, ejecuta `node scripts/test-extraction.cjs` con `jsdom@26` disponible en Node.js. Esta dependencia solo se usa en las pruebas.
 
 ### Componente de terceros
 
@@ -134,11 +140,15 @@ ZenWeb works best with HTML articles. It may miss background images, embedded fr
 | Standard HTML | Articles with headings, paragraphs, lists, and images. |
 | Schema.org | Article content marked with `itemprop="articleBody"`. |
 
+ZenWeb compares page sections using paragraphs, photos, links, and their relationship to the headline. This helps it find galleries with little text and articles in themes that use `.post-entry`. It also looks for a cover photo immediately before the article and skips recognized menus and recent comment widgets.
+
 Compatibility may vary depending on each site’s theme, plugins, and structure.
 
 🚀 **ZenWeb is constantly evolving.** We continuously test new websites and expand support for more platforms, formats, and publishing styles.
 
 ### Privacy and permissions
+
+[Privacy policy](PRIVACY.md#english)
 
 ZenWeb uses `activeTab` to access the current tab temporarily when you activate the extension and `scripting` to run the slideshow in that tab. The `storage` permission lets ZenWeb remember speed and Autoscroll for each site in this browser. Returning to 1× or disabling Autoscroll removes only the corresponding preference. It processes the article in your browser and requests photos and the favicon from their hosting servers. It does not send the article to analytics services or display GPS coordinates.
 
@@ -147,6 +157,8 @@ ZenWeb uses `activeTab` to access the current tab temporarily when you activate 
 The [extension](extension) folder contains the Manifest V3 extension, ready to load without a build step. [worker.js](extension/worker.js) handles clicks on the extension icon. [player.js](extension/player.js) extracts the content and runs the slideshow.
 
 To check the syntax and create `ZenWeb.zip` on macOS or Linux, install Node.js, zip, and unzip, then run `sh scripts/package.sh` from the project root. The archive contains only the extension files. If you use this ZIP, extract it and select the folder containing `manifest.json` directly.
+
+Run `node scripts/test-extraction.cjs` with `jsdom@26` available to Node.js to test extraction. This dependency is only used for tests.
 
 ### Third-party component
 

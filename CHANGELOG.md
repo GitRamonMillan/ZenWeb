@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.3
+
+### Español
+
+- ZenWeb compara los bloques de la página para elegir el artículo o la galería y descarta los comentarios recientes.
+- Reconoce artículos en `.post-entry` y recupera portadas y subtítulos adyacentes cuando la plantilla los identifica.
+
+### English
+
+- ZenWeb compares page sections to select the article or gallery and skips recent comment widgets.
+- It recognizes articles in `.post-entry` and picks up adjacent cover images and subtitles when the theme marks them explicitly.
+
 ## 2.0.2
 
 ### Español

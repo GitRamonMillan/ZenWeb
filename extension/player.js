@@ -19,22 +19,67 @@
   let autoScroll=scrollPref.value ?? false
   let preferenceError=scrollPref.reason?.message || ''
   if (globalThis.closeZenWeb) return
-  // A theme may reuse entry-content for menus, popups and nested ads.
-  const excludedRoots='nav,aside,footer,dialog,[role="dialog"],[hidden],[aria-hidden="true"],.ct-popup-content'
-  const main=document.querySelector('main,[role="main"]')
-  const selectors=['.elementor-widget-theme-post-content',
-    'article.hentry > .entry-content','article > .entry-content',
-    '[itemprop="articleBody"]','.wp-block-post-content','.entry-content','.post-content']
-  function articleBody(scope) {
-    for (const selector of selectors) {
-      const matches=[...scope.querySelectorAll(selector)].filter(el=>
-        !el.closest(excludedRoots) && el.querySelector('p,img,li,blockquote,figcaption'))
-      if (matches.length) return matches.reduce((a,b)=>a.textContent.length>=b.textContent.length?a:b)
-    }
+  const excluded='nav,[role="navigation"],aside,footer,dialog,[role="dialog"],form,button,[hidden],[aria-hidden="true"],.ct-popup-content,.jp-relatedposts,.related-posts,.comments,#comments,.wp-block-latest-comments,.widget,.sharedaddy,.avatar,.advertisement,.social-share,.entry-meta,.site-logo,.custom-logo,.menu'
+  const known='.elementor-widget-theme-post-content,[itemprop="articleBody"],.wp-block-post-content,.entry-content,.post-content,.post-entry'
+  const semantic='article,main,[role="main"]'
+  const headings=[...document.querySelectorAll('h1')].filter(el=>!el.closest(excluded))
+  const heading=headings.find(el=>el.closest(semantic)) || headings[0]
+  const promotions=new Set([...document.querySelectorAll('.wp-block-stackable-columns')]
+    .filter(box=>box.querySelector('a[rel~="sponsored"],a[rel~="nofollow"][target="_blank"]') && box.querySelector('.stk-img')))
+  function ignored(el) {
+    return el.closest(excluded) || promotions.has(el.closest('.wp-block-stackable-columns'))
   }
-  const root=(main && articleBody(main)) || articleBody(document) ||
-    main?.querySelector('article') || main || document.querySelector('article') || document.body
-  const title = (root.closest('article')?.querySelector('h1') || document.querySelector('h1'))?.innerText.trim() || document.title
+  function articleBody() {
+    // Aggregate once per paragraph/photo instead of rescanning overlapping subtrees.
+    const scores=new Map()
+    for (const el of document.querySelectorAll('p,img,li,blockquote,pre,section.paragraph-block .content')) {
+      if (ignored(el)) continue
+      const image=el.matches('img')
+      if (!image && el.querySelector('p,li,blockquote,pre')) continue
+      if (image && el.width && el.width<96 && el.naturalWidth<200 && !el.dataset.src && !el.srcset) continue
+      const length=image ? 0 : el.textContent.trim().length
+      if (!image && !length) continue
+      const linked=el.closest('a') ? length :
+        [...el.querySelectorAll('a')].reduce((sum,a)=>sum+a.textContent.length,0)
+      for (let box=el.parentElement; box; box=box.parentElement) {
+        if (!box.matches(known+','+semantic+',div,section')) continue
+        if (!scores.has(box)) scores.set(box,{photos:0,paragraphs:0,chars:0,links:0})
+        const stats=scores.get(box)
+        if (image) stats.photos++
+        if (length>=40) stats.paragraphs++
+        stats.chars+=length
+        stats.links+=linked
+      }
+    }
+    let best=document.body, highest=-Infinity
+    for (const [box,s] of scores) {
+      const specific=box.matches(known)
+      if (!specific && !box.matches(semantic) && s.photos+s.paragraphs<2) continue
+      let score=Math.min(60,s.paragraphs*5)+Math.min(60,s.photos*10)+Math.min(20,s.chars/100)
+      if (specific) score+=30
+      if (box.matches('.elementor-widget-theme-post-content,article.hentry > .entry-content')) score+=10
+      if (box.matches('article')) score+=20
+      if (box.closest('main,[role="main"]')) score+=10
+      if (heading && (box.contains(heading) || box.closest('article')?.contains(heading))) score+=15
+      if (s.links>0.5*s.chars) score-=40
+      // Prefer a focused body over a wrapper that also contains side content.
+      if (box.querySelector(known)) score-=30
+      if (box.querySelector('nav,aside,footer,.widget,#comments')) score-=15
+      if (score>highest) {
+        highest=score
+        best=box
+      }
+    }
+    return best
+  }
+  const root=articleBody()
+  const titleNode=headings.find(el=>root.contains(el)) ||
+    headings.find(el=>root.closest('article')?.contains(el)) || heading
+  const title=titleNode?.innerText.trim() || document.title
+  // Only accept a marked lead image immediately before the selected body.
+  const previous=root.previousElementSibling
+  const coverSelector='img.wp-post-image,.blog-thumb img,.post-thumbnail img,.wp-block-post-featured-image img'
+  const cover=previous?.matches(coverSelector) ? previous : previous?.querySelector(coverSelector)
   function names(tag) {
     if (Array.isArray(tag)) return tag.map(names).filter(Boolean).join(', ')
     if (typeof tag==='string') return tag.replace(/\0/g,'').trim()
@@ -105,11 +150,19 @@
   const selector=blockLayout
     ? 'section.image-block img, section.heading-block :is(h2,h3,h4), section.paragraph-block .content, section.paragraph-block p'
     : 'h1,h2,h3,h4,p,li,img,figcaption,blockquote,pre'
-  const promotions=new Set([...root.querySelectorAll('.wp-block-stackable-columns')]
-    .filter(box=>box.querySelector('a[rel~="sponsored"],a[rel~="nofollow"][target="_blank"]') && box.querySelector('.stk-img')))
-  for (const el of root.querySelectorAll(selector)) {
-    if (promotions.has(el.closest('.wp-block-stackable-columns'))) continue
-    if (el.closest('nav,[role="navigation"],footer,aside,form,button,[hidden],[aria-hidden="true"],.jp-relatedposts,.related-posts,.comments,#comments,.sharedaddy,.avatar,.advertisement,.social-share,.entry-meta')) continue
+  const elements=[...root.querySelectorAll(selector)]
+  if (root!==document.body && cover && !previous.matches('article,main') && !previous.querySelector('article,h1,h2')) {
+    elements.unshift(cover)
+    const caption=cover.closest('figure')?.querySelector('figcaption')
+    if (caption && previous.contains(caption)) elements.splice(1,0,caption)
+  }
+  const subtitle=titleNode?.nextElementSibling
+  if (subtitle?.matches('.subtitle,.post-subtitle,.entry-subtitle,[itemprop="alternativeHeadline"]') &&
+      !root.contains(subtitle) && root.parentElement?.contains(titleNode) && !root.contains(titleNode)) {
+    elements.unshift(subtitle)
+  }
+  for (const el of elements) {
+    if (ignored(el)) continue
     if (el.matches('img')) {
       if (el.closest('a[rel~="nofollow"][href*="/go/"][href*="banner"]')) continue
       const candidates=imageSources(el)
@@ -118,6 +171,9 @@
           !candidates.some(c=>c.width>=200) && candidates.length===1) continue
       const sources=candidates.map(c=>c.url)
       seen.add(sources[0])
+      if (el===cover) {
+        for (const {url,width} of candidates) if (width>=200) seen.add(url)
+      }
       const figure=el.closest('figure')
       const author=figure?.querySelector('[itemprop="creator"],[itemprop="author"],[itemprop="creditText"]')
       const credit=el.dataset.author || el.dataset.photographer || el.dataset.credit ||
